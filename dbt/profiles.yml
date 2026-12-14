@@ -1,0 +1,20 @@
+# Two targets: "local" runs on DuckDB (development and CI, no cloud account needed),
+# "prod" runs on BigQuery. Credentials come from environment variables, never from this file.
+velib:
+  target: "{{ env_var('DBT_TARGET', 'local') }}"
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('VELIB_DUCKDB_PATH', '../velib.duckdb') }}"
+      schema: velib
+      settings:
+        TimeZone: UTC
+    prod:
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS', '') }}"
+      project: "{{ env_var('GCP_PROJECT', 'set-GCP_PROJECT') }}"
+      dataset: velib
+      location: "{{ env_var('BQ_LOCATION', 'EU') }}"
+      threads: 4
+      job_execution_timeout_seconds: 300

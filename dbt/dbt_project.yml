@@ -1,0 +1,27 @@
+name: velib
+version: "1.0.0"
+config-version: 2
+profile: velib
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages", "logs"]
+
+vars:
+  # Marts look back this many days from the latest snapshot.
+  lookback_days: 28
+  # A station needs this many observations in a window before it is ranked.
+  min_observations: 8
+
+models:
+  velib:
+    # Tables and views only: the BigQuery sandbox does not allow MERGE/DML, which incremental models need.
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts

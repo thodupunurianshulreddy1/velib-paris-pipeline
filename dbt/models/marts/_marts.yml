@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: dim_station
+    description: One row per Vélib' station with its arrondissement (Paris) or commune (suburbs).
+    columns:
+      - name: station_id
+        tests: [unique, not_null]
+      - name: capacity
+        tests: [not_null, non_negative]
+      - name: area_code
+        tests: [not_null]
+      - name: area_match
+        description: How the area was found. station_code = Paris numbering, inside = point in polygon, nearest = border sliver.
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["station_code", "inside", "nearest"]
+              config: { severity: warn }
+
+  - name: fct_station_snapshots
+    description: One station at one 15-minute poll.
+    tests:
+      - unique_combination:
+          arguments:
+            columns: ["station_id", "snapshot_at"]
+    columns:
+      - name: station_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_station')
+                field: station_id
+              config: { severity: warn }  # a brand-new station can appear before the daily station refresh
+      - name: snapshot_at
+        tests: [not_null]
+      - name: bikes_available
+        tests: [not_null, non_negative]
+      - name: docks_available
+        tests: [not_null, non_negative]
+      - name: fill_rate
+        tests: [between_0_and_1]
+
+  - name: mart_area_daily
+    description: One arrondissement/commune per local day.
+    tests:
+      - unique_combination:
+          arguments:
+            columns: ["area_code", "local_date"]
+    columns:
+      - name: share_time_empty
+        tests: [between_0_and_1]
+      - name: share_time_full
+        tests: [between_0_and_1]
+      - name: ebike_share
+        tests: [between_0_and_1]
+
+  - name: mart_station_hourly
+    description: One station x weekday/weekend x local hour over the lookback window.
+    tests:
+      - unique_combination:
+          arguments:
+            columns: ["station_id", "day_type", "local_hour"]
+    columns:
+      - name: day_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["weekday", "weekend"]
+      - name: local_hour
+        tests: [not_null]
+
+  - name: mart_problem_stations
+    description: Stations ranked by the share of time they are empty or full.
+    columns:
+      - name: station_id
+        tests: [unique, not_null]
+      - name: share_time_unusable
+        tests: [between_0_and_1]

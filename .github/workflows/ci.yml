@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          pip install -e ".[dev]"
+          pip install -r requirements-dbt.txt
+      - name: Lint
+        run: |
+          ruff check src tests scripts
+          ruff format --check src tests scripts
+      - name: Unit tests
+        run: pytest -q
+      - name: dbt build on DuckDB (fixtures, no cloud account needed)
+        env:
+          VELIB_DUCKDB_PATH: ${{ github.workspace }}/ci.duckdb
+          DBT_PROFILES_DIR: ${{ github.workspace }}/dbt
+        run: |
+          python scripts/load_fixtures.py "$VELIB_DUCKDB_PATH"
+          cd dbt && dbt build

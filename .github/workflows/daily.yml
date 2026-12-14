@@ -1,0 +1,48 @@
+name: Daily station refresh, dbt build and export
+
+on:
+  schedule:
+    - cron: "41 3 * * *" # 04:41 Paris time in winter
+  workflow_dispatch:
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VELIB_SINK: bigquery
+      GCP_PROJECT: ${{ vars.GCP_PROJECT }}
+      DBT_TARGET: prod
+      DBT_PROFILES_DIR: ${{ github.workspace }}/dbt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          pip install ".[bigquery]"
+          pip install -r requirements-dbt.txt
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+      - name: Refresh the station list (names, capacity, arrondissement/commune)
+        run: python -m velib.ingest stations
+      - name: Check the 15-minute feed is still arriving
+        working-directory: dbt
+        run: dbt source freshness
+      - name: Build and test the models
+        working-directory: dbt
+        run: dbt build
+      - name: Export marts for Power BI
+        run: python -m velib.export --out exports
+      - uses: actions/upload-artifact@v4
+        with:
+          name: velib-marts-${{ github.run_number }}
+          path: exports/*.csv
+          retention-days: 14

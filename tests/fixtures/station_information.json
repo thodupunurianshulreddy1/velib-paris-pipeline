@@ -1,0 +1,56 @@
+{
+ "lastUpdatedOther": 1797255592,
+ "ttl": 3600,
+ "data": {
+  "stations": [
+   {
+    "station_id": 213688169,
+    "stationCode": "16107",
+    "name": "Benjamin Godard - Victor Hugo",
+    "lat": 48.865983,
+    "lon": 2.275725,
+    "capacity": 35,
+    "station_opening_hours": null
+   },
+   {
+    "station_id": 19179944124,
+    "stationCode": "40001",
+    "name": "Hôpital Mondor",
+    "lat": 48.798922410229,
+    "lon": 2.4537451531298,
+    "capacity": 28,
+    "station_opening_hours": null
+   },
+   {
+    "station_id": 18795078746,
+    "stationCode": "32304",
+    "name": "Charcot - Benfleet",
+    "lat": 48.878370277021,
+    "lon": 2.440523876268,
+    "capacity": 28,
+    "station_opening_hours": null
+   },
+   {
+    "station_id": 129060764,
+    "stationCode": "12114",
+    "name": "Victor Hugo - Jeanne Jugan",
+    "lat": 48.843949064031825,
+    "lon": 2.415081394834419,
+    "capacity": 28,
+    "station_opening_hours": null
+   },
+   {
+    "station_id": 266963426,
+    "stationCode": "3001",
+    "name": "Beaumarchais - Saint-Gilles",
+    "lat": 48.8580378,
+    "lon": 2.3679352,
+    "capacity": 51,
+    "rental_methods": [
+     "CREDITCARD"
+    ],
+    "station_opening_hours": null
+   }
+  ]
+ }
+}

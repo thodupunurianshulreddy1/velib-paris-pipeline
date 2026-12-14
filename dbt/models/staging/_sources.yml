@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: velib_raw
+    description: Raw loads written by the Python ingestion job (python -m velib.ingest).
+    schema: velib_raw
+    tables:
+      - name: raw_station_status
+        description: One row per station per 15-minute poll of station_status.json (append-only).
+        loaded_at_field: ingested_at
+        freshness:
+          warn_after: { count: 1, period: hour }
+          error_after: { count: 6, period: hour }
+      - name: raw_station_information
+        description: Latest station list from station_information.json, replaced daily, with arrondissement/commune.
