@@ -11,6 +11,8 @@ concurrency:
 
 jobs:
   daily:
+    # Skips (instead of failing every run) until the repo variable GCP_PROJECT is set; see README.
+    if: vars.GCP_PROJECT != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
